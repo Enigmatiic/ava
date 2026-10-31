@@ -49,7 +49,8 @@ GitHub remote, issues are kept as files in `docs/issues/`.
 | Hooks | `.claude/settings.json` | `.codex/hooks.json` |
 | Workflow rules | a marked block in `CLAUDE.md` | a marked block in `AGENTS.md` |
 
-Plus `.ava/install.json`. Commit all of it: the workflow then travels with the repository.
+Plus `.ava/install.json`, and `skills-lock.json` written by the `skills` CLI for the required
+skills. Commit all of it: the workflow then travels with the repository.
 
 Two hooks are registered. One blocks `rm -rf` (use `trash`). The other runs `.ava/verify.sh`,
 the project's fast checks written by `init`, when the agent ends a turn that changed a file;
