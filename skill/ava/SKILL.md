@@ -63,6 +63,13 @@ the authority. Do not design from memory of what interfaces usually look like.
 sub-agents, run it as a separate pass once the work is finished, starting from the diff as if
 someone else had written it.
 
+**Two standing reviews on every change.** `common-code-reviewer` reads the diff for clean
+code and gives each touched function a CRAP score (cyclomatic complexity, amplified by the
+coverage it lacks). `security-audit`, in guidance mode, reads the same diff for a crossed
+trust boundary. Both run in [reference/review.md](reference/review.md), and no change is
+called done before they have. Their full modes, which audit a whole codebase, run only where
+a playbook names them.
+
 **Accelerators.** When these are installed, use them; when they are not, the playbooks are
 enough.
 - *superpowers*: its planning, test-driven-development, debugging and verification skills

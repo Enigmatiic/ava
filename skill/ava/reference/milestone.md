@@ -55,6 +55,10 @@ contains the task, the project rules from the instruction file, and
 
 Interface work goes through `impeccable` and `DESIGN.md`.
 
+Before each task's commit, run `common-code-reviewer` on the task's diff. A touched function
+whose CRAP score is above 30 is not committed: split it, or test it, first. Keeping functions
+small as they are written is cheaper than the review in step 6 finding them large.
+
 ### 4. Verify
 
 Run `.ava/verify.sh` and the slower suites listed under Commands in the instruction file.

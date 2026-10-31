@@ -103,7 +103,16 @@ function write(path: string, content: string) {
   writeFileSync(path, content);
 }
 
-const hasImpeccable = (base: string, skills: string) => existsSync(join(base, skills, "impeccable/SKILL.md"));
+/** Skills the playbooks depend on. Installed project-level unless the project or the user already has them. */
+const REQUIRED: Record<string, (provider: Provider) => string[]> = {
+  impeccable: (provider) => ["bunx", "impeccable", "install", "--yes", "--project", `--providers=${LAYOUT[provider].impeccable}`],
+  "common-code-reviewer": (provider) => ["bunx", "skills", "add", "William-Yeh/common-code-reviewer", "-a", provider, "-y"],
+  "security-audit": (provider) => [
+    "bunx", "skills", "add", "https://github.com/cloudflare/security-audit-skill", "--skill", "security-audit", "-a", provider, "-y",
+  ],
+};
+
+const hasSkill = (name: string, base: string, skills: string) => existsSync(join(base, skills, `${name}/SKILL.md`));
 
 /** Installs or updates Ava in dir. Returns the things the user still has to do by hand. */
 export function install(dir: string, opts: Options, run: Run, home = homedir()): string[] {
@@ -138,9 +147,10 @@ export function install(dir: string, opts: Options, run: Run, home = homedir()):
       notes.push("Codex: open /hooks and trust the two Ava hooks, or they will not run.");
     }
 
-    if (!hasImpeccable(dir, layout.skills) && !hasImpeccable(home, layout.skills)) {
-      const cmd = ["bunx", "impeccable", "install", "--yes", "--project", `--providers=${layout.impeccable}`];
-      if (!run(cmd, dir)) notes.push(`Impeccable did not install; /ava init needs it. Run: ${cmd.join(" ")}`);
+    for (const [name, command] of Object.entries(REQUIRED)) {
+      if (hasSkill(name, dir, layout.skills) || hasSkill(name, home, layout.skills)) continue;
+      const cmd = command(provider);
+      if (!run(cmd, dir)) notes.push(`${name} did not install; the playbooks need it. Run: ${cmd.join(" ")}`);
     }
 
     for (const extra of opts.extras) {
@@ -172,11 +182,13 @@ export function doctor(dir: string, home = homedir()): { ok: boolean; label: str
       { ok: has(`${layout.skills}/ava/SKILL.md`), label: `${provider}: skill in ${layout.skills}/ava` },
       { ok: contains(layout.hooks, "ava/scripts/verify-on-stop.sh"), label: `${provider}: hooks in ${layout.hooks}` },
       { ok: contains(layout.instructions, START), label: `${provider}: workflow block in ${layout.instructions}` },
-      {
-        ok: hasImpeccable(dir, layout.skills) || hasImpeccable(home, layout.skills),
-        label: `${provider}: Impeccable (bunx impeccable install --project --providers=${layout.impeccable})`,
-      },
     );
+    for (const [name, command] of Object.entries(REQUIRED)) {
+      checks.push({
+        ok: hasSkill(name, dir, layout.skills) || hasSkill(name, home, layout.skills),
+        label: `${provider}: ${name} (${command(provider).join(" ")})`,
+      });
+    }
     if (provider === "claude-code") {
       checks.push({ ok: has(".claude/agents/ava-slop-reviewer.md"), label: "claude-code: reviewers in .claude/agents" });
     }

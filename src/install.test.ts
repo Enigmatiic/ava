@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { doctor, install, mergeHooks, upsertBlock, type Run } from "./install";
 
 const BLOCK = "<!-- ava:start -->\nrules\n<!-- ava:end -->";
+const REQUIRED_SKILLS = ["impeccable", "common-code-reviewer", "security-audit"];
 const tmp = () => mkdtempSync(join(tmpdir(), "ava-"));
 const read = (dir: string, path: string) => readFileSync(join(dir, path), "utf8");
 
@@ -81,7 +82,11 @@ describe("install", () => {
     expect(read(dir, "CLAUDE.md")).toContain("<!-- ava:start");
     expect(JSON.parse(read(dir, ".ava/install.json")).providers).toEqual(["claude-code"]);
     for (const absent of [".agents", ".codex", "AGENTS.md"]) expect(existsSync(join(dir, absent))).toBe(false);
-    expect(calls).toEqual(["bunx impeccable install --yes --project --providers=claude"]);
+    expect(calls).toEqual([
+      "bunx impeccable install --yes --project --providers=claude",
+      "bunx skills add William-Yeh/common-code-reviewer -a claude-code -y",
+      "bunx skills add https://github.com/cloudflare/security-audit-skill --skill security-audit -a claude-code -y",
+    ]);
   });
 
   test("codex into an empty directory", () => {
@@ -93,7 +98,11 @@ describe("install", () => {
     expect(read(dir, ".codex/hooks.json")).toContain(".agents/skills/ava/scripts/verify-on-stop.sh");
     expect(read(dir, "AGENTS.md")).toContain("<!-- ava:start");
     for (const absent of [".claude", "CLAUDE.md"]) expect(existsSync(join(dir, absent))).toBe(false);
-    expect(calls).toEqual(["bunx impeccable install --yes --project --providers=codex"]);
+    expect(calls).toEqual([
+      "bunx impeccable install --yes --project --providers=codex",
+      "bunx skills add William-Yeh/common-code-reviewer -a codex -y",
+      "bunx skills add https://github.com/cloudflare/security-audit-skill --skill security-audit -a codex -y",
+    ]);
   });
 
   test("existing instructions and settings survive", () => {
@@ -117,12 +126,14 @@ describe("install", () => {
     expect(snapshot(dir)).toEqual(first);
   });
 
-  test("Impeccable is left alone when the project or the user already has it", () => {
+  test("a required skill is left alone when the project or the user already has it", () => {
     for (const where of ["project", "home"]) {
       const dir = tmp();
       const home = tmp();
-      mkdirSync(join(where === "project" ? dir : home, ".claude/skills/impeccable"), { recursive: true });
-      writeFileSync(join(where === "project" ? dir : home, ".claude/skills/impeccable/SKILL.md"), "");
+      for (const name of REQUIRED_SKILLS) {
+        mkdirSync(join(where === "project" ? dir : home, `.claude/skills/${name}`), { recursive: true });
+        writeFileSync(join(where === "project" ? dir : home, `.claude/skills/${name}/SKILL.md`), "");
+      }
       const { calls, run } = recorder();
       install(dir, { providers: ["claude-code"], extras: [] }, run, home);
       expect(calls).toEqual([]);
@@ -159,11 +170,14 @@ describe("doctor", () => {
     const dir = tmp();
     const home = tmp();
     install(dir, { providers: ["claude-code", "codex"], extras: [] }, recorder().run, home);
-    for (const path of [".git", "docs", ".claude/skills/impeccable", ".agents/skills/impeccable"]) {
-      mkdirSync(join(dir, path), { recursive: true });
-    }
-    for (const path of ["docs/PROGRESS.md", ".claude/skills/impeccable/SKILL.md", ".agents/skills/impeccable/SKILL.md"]) {
-      writeFileSync(join(dir, path), "");
+    mkdirSync(join(dir, ".git"));
+    mkdirSync(join(dir, "docs"));
+    writeFileSync(join(dir, "docs/PROGRESS.md"), "");
+    for (const skills of [".claude/skills", ".agents/skills"]) {
+      for (const name of REQUIRED_SKILLS) {
+        mkdirSync(join(dir, skills, name), { recursive: true });
+        writeFileSync(join(dir, skills, name, "SKILL.md"), "");
+      }
     }
     expect(doctor(dir, home).filter((check) => !check.ok)).toEqual([]);
   });

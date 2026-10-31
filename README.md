@@ -37,7 +37,7 @@ GitHub remote, issues are kept as files in `docs/issues/`.
 | `/ava <what you want, or what is broken>` | States the request back, investigates, returns with questions sharpened by what it found, and proposes a route: fix now, issue, or milestone. Builds only after you agree. |
 | `/ava milestone M<n>` | Runs one milestone: plan, approval, test-first implementation, verification, live run with captures, review, closing report. `milestone new` adds one. |
 | `/ava issue` | Creates, fixes, moves or closes an issue in a ten-line format: severity and why, where, what, fix plan, status. |
-| `/ava review` | Runs the requirements, slop and compliance reviewers on the current diff. |
+| `/ava review` | Runs the requirements, slop and compliance reviewers, `common-code-reviewer` (CRAP) and `security-audit` on the current diff. |
 | `/ava status` | Where things stand, what is waiting on you, the next command. |
 
 ## What lands in the project
@@ -55,8 +55,18 @@ Two hooks are registered. One blocks `rm -rf` (use `trash`). The other runs `.av
 the project's fast checks written by `init`, when the agent ends a turn that changed a file;
 a failing check sends it back to work. In Codex, open `/hooks` once and trust them.
 
-[Impeccable](https://github.com/pbakaus/impeccable) is installed alongside, because `init`
-uses it to establish the design system (`PRODUCT.md`, `DESIGN.md`).
+Three skills are installed alongside, because the playbooks depend on them:
+
+- [Impeccable](https://github.com/pbakaus/impeccable) — `init` establishes the design system
+  with it (`PRODUCT.md`, `DESIGN.md`), and interface work goes through it.
+- [common-code-reviewer](https://github.com/William-Yeh/common-code-reviewer) — clean-code
+  review of every diff, with a CRAP score (complexity amplified by missing coverage) for each
+  touched function. Above 30, the function is fixed before the change is done.
+- [security-audit](https://github.com/cloudflare/security-audit-skill) (Cloudflare) — every
+  diff is read for a crossed trust boundary; an existing project with users, auth or personal
+  data gets one whole-codebase audit in `M0`.
+
+A skill already present in the project or at user level is not installed twice.
 
 Optional: superpowers, ponytail and graphify. The playbooks use them when they are present and
 carry the same rules when they are not.

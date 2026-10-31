@@ -19,13 +19,24 @@ conclusions about it.
 | Requirements — [reviewers/requirements.md](../reviewers/requirements.md) | "Done when" items, requirement IDs, product rules, scope | always |
 | Slop — [reviewers/slop.md](../reviewers/slop.md) | code nobody needed, generic interface, filler prose, unproven claims | always |
 | Compliance — [reviewers/compliance.md](../reviewers/compliance.md) | `docs/COMPLIANCE.md`, privacy rules | the file exists and the diff touches auth, personal data, AI calls, deletion, payments, links, permissions or release config |
+| Clean code and change risk — `common-code-reviewer` | SOLID, dead code, nesting, naming, testability, and the CRAP score of every touched function | always |
+| Security — `security-audit`, guidance mode | a lower-trust principal, an accepted input, a crossed boundary, a concrete result, and the smallest source fix | always |
 | Correctness | the harness's own code review, if it has one | always |
 | Interface | `impeccable` — its detector on the changed files, then `audit` | the diff touches an interface |
 | Over-engineering | `ponytail-review`, if installed | the diff adds files, dependencies or abstractions |
 
+The CRAP score reads the coverage report in the workspace (`coverage/lcov.info`, written by
+`.ava/verify.sh` when init set it up). Without one, every function is scored at 0 % coverage:
+produce the report before the pass, or the scores say nothing.
+
 ## 3. Findings
 
 - Check each and every finding against the code before acting on it. A reviewer can be wrong.
+- A touched function with a CRAP score above 30 is fixed before the change is called done:
+  split it, or cover it with tests. Between 8 and 30, an issue on the current milestone.
+- A `confirmed` security finding is fixed now, whatever its severity, with the regression test
+  the audit asks for. A `needs_validation` finding becomes an issue that names the missing
+  fact.
 - Open an issue for every finding that survives ([issue.md](issue.md)).
 - Fix now what affects correctness, a requirement or compliance, and close with the commit
   and how you verified.

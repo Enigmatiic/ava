@@ -15,8 +15,9 @@ the two apart is what lets the user read the baseline before anything moves.
 - **Git.** If the directory is not a repository, run `git init` and say so.
 - **Tracker.** `gh repo view` succeeds → GitHub mode. Otherwise local mode
   (`docs/issues/`); tell the user they can move to GitHub later without losing anything.
-- **Impeccable.** If the `impeccable` skill is not available, stop and give the command:
-  `bunx impeccable install --project`. Step 5 depends on it.
+- **Required skills.** `impeccable`, `common-code-reviewer` and `security-audit` must be
+  available. If one is missing, stop and give the command `bunx github:Enigmatiic/ava install`,
+  which adds what is absent.
 
 ## 2. Empty or existing
 
@@ -142,7 +143,10 @@ ordered by dependency. Every "Done when" item can be checked by a command, a tes
 step.
 - New project: `M0` is the skeleton running end to end, with the checks green.
 - Existing project: `M0` is the baseline. The checks are green, every known defect is filed,
-  and the documents match the code.
+  and the documents match the code. When the product has users, authentication, a network
+  surface or stored personal data, `M0` also runs `security-audit` in full mode (`quick`
+  profile, scoped to the code that crosses those boundaries) and files each confirmed finding
+  as an issue. Later changes get the guidance-mode review; this is the one whole-codebase pass.
 
 **`docs/PROGRESS.md`** — from [templates/PROGRESS.md](../templates/PROGRESS.md).
 
@@ -160,6 +164,11 @@ every turn that changed a file, so it must finish in about two minutes; slower s
 the milestone's verify step. It contains only checks that pass today. Each check that fails
 today becomes a `severity:high` issue on `M0`, and joins the script when it is fixed. Run the
 script once and keep its output.
+
+When the test runner can write a coverage report cheaply (`bun test --coverage
+--coverage-reporter=lcov`, `vitest --coverage`, `pytest --cov --cov-report=lcov`), the test
+line of the script does so, into `coverage/`, ignored by git. Every later review scores the
+CRAP of each touched function from that report; without it, each function counts as untested.
 
 **`.gitignore`** — make sure secrets (`.env*`) and build output are ignored, and `graphify-out/`
 when graphify is installed.

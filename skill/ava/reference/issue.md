@@ -90,8 +90,10 @@ Check that it is not already filed (`gh issue list --search "<words>"`, or `grep
    the test pass.
 5. **Verify.** The new test, then `.ava/verify.sh`. If the bug was visible to a user, run the
    product and confirm it there too.
-6. **Commit** with `Closes #<n>` and the requirement ID.
-7. **Close** with the commit and how it was verified. An issue closed without evidence is
+6. **Review.** [review.md](review.md) on the diff: the two standing reviews and Ava's
+   reviewers. Fix what they confirm.
+7. **Commit** with `Closes #<n>` and the requirement ID.
+8. **Close** with the commit and how it was verified. An issue closed without evidence is
    worse than one left open.
 
 If the fix turns out not to be small or safe, stop, record what you learned on the issue, and

@@ -20,5 +20,6 @@ These rules hold in every session, whether or not the skill is loaded:
 - **Every problem found becomes an issue**: severity and why, where, what, fix plan, status. It is closed only with the commit and how the fix was verified.
 - **The smallest change that meets the requirement.** Reuse what exists; justify each new file, dependency and abstraction in one line. Tests, validation, security and deletion paths are never what gets cut.
 - **No slop.** The skill's `reference/anti-slop.md` applies to code, interface and prose.
+- **Every change is reviewed before it is called done**: `common-code-reviewer` (clean code and the CRAP score of each touched function) and `security-audit` (trust boundaries, in guidance mode) on the diff, with Ava's own reviewers.
 - Delete with `trash`, never `rm -rf`. Secrets are never requested in chat, printed or committed.
 <!-- ava:end -->
