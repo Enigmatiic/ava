@@ -78,7 +78,7 @@ carry the same rules when they are not.
 ## Update, check, remove
 
 ```bash
-bunx github:Enigmatiic/ava install    # update: remembers the provider, changes only Ava's files
+bunx github:Enigmatiic/ava install    # update: remembers the providers, changes only Ava's files
 bunx github:Enigmatiic/ava doctor     # check an installation
 ```
 

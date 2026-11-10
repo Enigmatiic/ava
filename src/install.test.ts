@@ -150,6 +150,28 @@ describe("install", () => {
     expect(() => install(tmp(), { providers: ["codex"], extras: ["nope"] }, recorder().run, tmp())).toThrow("nope");
   });
 
+  test("a second provider is added to the record, and the first is refreshed with it", () => {
+    const dir = tmp();
+    const home = tmp();
+    install(dir, { providers: ["claude-code"], extras: [] }, recorder().run, home);
+    writeFileSync(join(dir, ".claude/skills/ava/SKILL.md"), "stale");
+    install(dir, { providers: ["codex"], extras: [] }, recorder().run, home);
+
+    expect(JSON.parse(read(dir, ".ava/install.json")).providers).toEqual(["claude-code", "codex"]);
+    expect(read(dir, ".claude/skills/ava/SKILL.md")).toContain("name: ava");
+    expect(doctor(dir, home).some((check) => check.label.startsWith("claude-code:"))).toBe(true);
+  });
+
+  test("a provider the record names but Ava does not know is ignored", () => {
+    const dir = tmp();
+    mkdirSync(join(dir, ".ava"));
+    writeFileSync(join(dir, ".ava/install.json"), JSON.stringify({ providers: ["constructor", "cursor", "codex"] }));
+    install(dir, { providers: ["codex"], extras: [] }, recorder().run, tmp());
+
+    expect(JSON.parse(read(dir, ".ava/install.json")).providers).toEqual(["codex"]);
+    expect(existsSync(join(dir, "undefined"))).toBe(false);
+  });
+
   test("an unparseable settings file is refused and left as it was", () => {
     const dir = tmp();
     mkdirSync(join(dir, ".claude"));

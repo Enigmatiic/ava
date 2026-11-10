@@ -121,8 +121,10 @@ export function install(dir: string, opts: Options, run: Run, home = homedir()):
 
   const notes: string[] = [];
   const block = readFileSync(join(PKG, "src/block.md"), "utf8").trim();
+  // A provider installed earlier is refreshed too, so the record never claims a version its files do not have.
+  const providers = [...new Set([...installedProviders(dir), ...opts.providers])];
 
-  for (const provider of opts.providers) {
+  for (const provider of providers) {
     const layout = LAYOUT[provider];
     const skillDir = `${layout.skills}/ava`;
 
@@ -161,13 +163,14 @@ export function install(dir: string, opts: Options, run: Run, home = homedir()):
   }
 
   const version = JSON.parse(readFileSync(join(PKG, "package.json"), "utf8")).version;
-  write(join(dir, ".ava/install.json"), `${JSON.stringify({ version, providers: opts.providers }, null, 2)}\n`);
+  write(join(dir, ".ava/install.json"), `${JSON.stringify({ version, providers }, null, 2)}\n`);
   return notes;
 }
 
-/** The providers recorded by a previous install, so an update does not ask again. */
+/** The providers recorded by a previous install, so an update does not ask again. Unknown names are dropped. */
 export function installedProviders(dir: string): Provider[] {
-  return readJson(join(dir, ".ava/install.json"), ".ava/install.json").providers ?? [];
+  const recorded: unknown = readJson(join(dir, ".ava/install.json"), ".ava/install.json").providers;
+  return Array.isArray(recorded) ? recorded.filter((name): name is Provider => Object.hasOwn(LAYOUT, name)) : [];
 }
 
 export function doctor(dir: string, home = homedir()): { ok: boolean; label: string }[] {

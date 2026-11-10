@@ -1,6 +1,6 @@
 {
   "name": "ava",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "A working method for building software with a coding agent: init, intake, milestones, issues, review. Installs into any project for Claude Code or Codex.",
   "license": "MIT",
   "type": "module",

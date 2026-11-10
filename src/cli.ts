@@ -61,7 +61,7 @@ if (command === "install") {
   try {
     const chosen = providers();
     const notes = install(dir, { providers: chosen, extras: extras() }, run);
-    console.log(`\nAva is installed for ${chosen.join(" and ")}.`);
+    console.log(`\nAva is installed for ${installedProviders(dir).join(" and ")}.`);
     if (!existsSync(join(dir, ".git"))) notes.push("This is not a git repository yet; /ava init will create one.");
     if (!Bun.which("gh")) notes.push("gh is not installed: issues will be kept in docs/issues/ until it is.");
     for (const note of notes) console.log(`  ! ${note}`);
